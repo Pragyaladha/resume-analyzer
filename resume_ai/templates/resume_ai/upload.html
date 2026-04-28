@@ -1,0 +1,171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Resume</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#6366f1;
+    --secondary:#8b5cf6;
+    --bg:#f3f4f8;
+    --card:#ffffff;
+    --text:#1e293b;
+    --muted:#64748b;
+    --radius:16px;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background: linear-gradient(180deg,#f3f4f8,#e9ecf3);
+    min-height:100vh;
+    color:var(--text);
+}
+
+.site-header .navbar{
+    background:transparent;
+}
+
+.navbar-brand span{
+    font-weight:600;
+    font-size:20px;
+}
+
+.upload-container{
+    max-width:420px;
+    margin:80px auto;
+    padding:40px 35px;
+    border-radius:18px;
+    background:#ffffff;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+.form-control,
+.form-select{
+    background:#eef2f7;
+    border:none;
+    border-radius:10px;
+    padding:14px;
+}
+
+/* ✅ CHANGE 1: Loader styling */
+.loader{
+    display:none;
+    width:20px;
+    height:20px;
+    border:3px solid #ddd;
+    border-top:3px solid #6366f1;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin-left:10px;
+}
+
+@keyframes spin{
+    0%{transform:rotate(0deg);}
+    100%{transform:rotate(360deg);}
+}
+
+/* button wrapper for alignment */
+.btn-wrapper{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.btn-submit{
+    width:100%;
+    margin-top:18px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-weight:600;
+    background:linear-gradient(90deg,#6366f1,#8b5cf6);
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg navbar-light bg-transparent">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'upload_resume' %}">
+                <div class="logo">RA</div>
+                <span class="ms-2 fw-bold">Resume Analyzer</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
+<main class="main-content">
+    <div class="upload-container mx-auto">
+
+        <h2>Resume Analyzer</h2>
+
+        {% if error %}
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- ✅ CHANGE 2: form id added -->
+        <form id="resumeForm" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Job role</label>
+                <select class="form-select" name="job_role" required>
+                    <option value="">Select a job role</option>
+                    <option>Data Scientist</option>
+                    <option>Web Developer</option>
+                    <option>AI Engineer</option>
+                    <option>Software Engineer</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Upload resume</label>
+                <input type="file" class="form-control" name="resume_file" accept=".pdf" required>
+            </div>
+
+            <!-- ✅ CHANGE 3: button + loader together -->
+            <div class="btn-wrapper">
+                <button id="submitBtn" type="submit" class="btn btn-submit">
+                    Analyze Resume
+            </div>
+                </button>
+
+                <!-- Loader -->
+                <!-- <div id="loader" class="loader"></div>
+            </div> -->
+
+        </form>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ✅ CHANGE 4: JavaScript for loader + disable button -->
+<script>
+document.getElementById("resumeForm").addEventListener("submit", function() {
+
+    const btn = document.getElementById("submitBtn");
+    const loader = document.getElementById("loader");
+
+    // Disable button
+    btn.disabled = true;
+    btn.innerText = "Analyzing...";
+
+    // Show loader
+    loader.style.display = "inline-block";
+});
+</script>
+
+</body>
+</html>
